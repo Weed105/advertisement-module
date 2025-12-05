@@ -1,19 +1,20 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ServiceEntity } from 'src/service/entities/service.entity';
 import { Repository } from 'typeorm';
 import { LoginRequest } from './dto/login.dto';
 import bcrypt from 'bcrypt';
 import { ConfigService } from '@nestjs/config';
-import { JwtService, JwtSignOptions } from '@nestjs/jwt';
+import { JwtService } from '@nestjs/jwt';
 import { JwtPayload } from './interfaces/jwt.interface';
 import { RegisterRequest } from './dto/register.dto';
 import ms from "ms";
+import { RegisterResponse } from './interfaces/register.response.interface';
+import { LoginResponse } from './interfaces/login.response.interface';
 
 @Injectable()
 export class AuthService {
-    private readonly JWT_SECRET: string;
-    private readonly JWT_ACCESS_TOKEN_TTL: string;
+    private readonly JWT_ACCESS_TOKEN_TTL: ms.StringValue;
 
     constructor(
         @InjectRepository(ServiceEntity)
@@ -21,13 +22,12 @@ export class AuthService {
         private readonly configService: ConfigService,
         private readonly jwtService: JwtService
     ) {
-        this.JWT_SECRET = configService.getOrThrow<string>('JWT_SECRET');
-        this.JWT_ACCESS_TOKEN_TTL = configService.getOrThrow<string>('JWT_ACCESS_TOKEN_TTL');
+        this.JWT_ACCESS_TOKEN_TTL = configService.getOrThrow<ms.StringValue>('JWT_ACCESS_TOKEN_TTL');
 
     }
 
-    async register(dto: RegisterRequest) {
-        const { serviceName, password, contragent_id } = dto;
+    async register(dto: RegisterRequest) : Promise<RegisterResponse> {
+        const { serviceName, password, contragentId } = dto;
         const existService = await this.serviceRepository.findOne({
             where: {
                 name: serviceName
@@ -38,14 +38,16 @@ export class AuthService {
         const service = this.serviceRepository.create({
             name: serviceName,
             passwordHash: await bcrypt.hash(password, 10),
-            contragent_id: { id: contragent_id },
+            contragentId: { id: contragentId },
         });
 
-        return await this.serviceRepository.save(service);
+        await this.serviceRepository.save(service);
+       
+        return {id : service.id, name : service.name};
 
     }
 
-    async login(dto: LoginRequest) {
+    async login(dto: LoginRequest): Promise<LoginResponse> {
         const { serviceName, password } = dto;
         const ttlMs: any = ms(this.JWT_ACCESS_TOKEN_TTL as any);
 
@@ -55,20 +57,20 @@ export class AuthService {
             }
         });
 
-        if (!service) throw new BadRequestException({
-            code: '400:13',
+        if (!service) throw new UnauthorizedException({
+            code: '13',
             message: "Неверный логин или пароль",
         });
 
         const isValidPassword = await bcrypt.compare(password, service.passwordHash);
-        if (!isValidPassword) throw new BadRequestException({
-            code: '400:13',
+        if (!isValidPassword) throw new UnauthorizedException({
+            code: '13',
             message: "Неверный логин или пароль",
         });
-        
+
         const res = {
             "serviceId": service.id,
-            "accessToken": this.generateToken(service.id),
+            "accessToken": this.generateToken(service.id, service.name),
             "expiresIn": new Date(Date.now() + ttlMs).toISOString(),
             "expiresInSec": ttlMs / 1000 - 1,
 
@@ -77,15 +79,15 @@ export class AuthService {
     }
 
 
-    private generateToken(id: number) {
-        const payload: JwtPayload = { id };
+    private generateToken(id: number, name: string) : string {
+        const payload: JwtPayload = { id, name };
         const accessToken = this.jwtService.sign(payload, {
-            expiresIn: this.JWT_ACCESS_TOKEN_TTL as any,
+            expiresIn: this.JWT_ACCESS_TOKEN_TTL,
         })
         return accessToken;
     }
 
-    async validate(id: number) {
+    async validate(id: number): Promise<JwtPayload> {
         const user = await this.serviceRepository.findOne({
             where: {
                 id: id
@@ -95,6 +97,12 @@ export class AuthService {
         if (!user) {
             throw new NotFoundException('Пользователь не найден');
         }
-        return user;
+
+        const payload: JwtPayload = {
+            id: user.id,
+            name: user.name
+        };
+
+        return payload;
     }
 }

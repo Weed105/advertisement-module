@@ -10,28 +10,28 @@ export class AdsPositionEntity {
     id: number;
 
     @ManyToOne(() => AdvertisementEntity, {nullable: false})
-    @JoinColumn({ name: "advertisement_id" })
-    advertisement_id: number;
+    @JoinColumn({ name: "advertisement_id", referencedColumnName: "id" })
+    advertisementId: AdvertisementEntity;
 
     @ManyToOne(() => ScreenEntity, {nullable: false})
-    @JoinColumn({ name: "screen_id" })
-    screen_id: number;
+    @JoinColumn({ name: "screen_id", referencedColumnName: "id" })
+    screenId: ScreenEntity;
 
     @ManyToOne(() => PositionEntity, {nullable: false})
-    @JoinColumn({ name: "position_id" })
-    position_id: number;
+    @JoinColumn({ name: "position_id", referencedColumnName: "id" })
+    positionId: PositionEntity;
 
     @ManyToOne(() => ServiceEntity, {nullable: false})
-    @JoinColumn({ name: "service_id" })
-    service_id: number;
+    @JoinColumn({ name: "service_id", referencedColumnName: "id" })
+    serviceId: ServiceEntity;
 
-    @Column({ type: "boolean", nullable: false, default: true })
-    is_active: boolean;
+    @Column({ name: "is_active", type: "boolean", nullable: false, default: true })
+    isActive: boolean;
 
-    @CreateDateColumn({ type: "timestamp" })
-    created_at: Date;
+    @CreateDateColumn({ name: "created_at", type: "timestamp" })
+    createdAt: Date;
 
-    @UpdateDateColumn({ type: "timestamp" })
-    updated_at: Date;
+    @UpdateDateColumn({  name: "updated_at",type: "timestamp" })
+    updatedAt: Date;
 
 }

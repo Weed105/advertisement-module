@@ -1,31 +1,26 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { ConfigModule, ConfigService } from '@nestjs/config';
-import { getTypeOrmConfig } from './config/typeorm.config';
+import { ConfigModule } from '@nestjs/config';
 import { UserModule } from './user/user.module';
 import { AdvertisementModule } from './advertisement/advertisement.module';
-import { DisplayConditionsModule } from './display_conditions/display_conditions.module';
+import { DisplayConditionsModule } from './displayConditions/displayConditions.module';
 import { ContragentModule } from './contragent/contragent.module';
 import { ServiceModule } from './service/service.module';
-import { AdsServiceModule } from './ads_service/ads_service.module';
+import { AdsServiceModule } from './adsService/adsService.module';
 import { ScreenModule } from './screen/screen.module';
 import { PositionModule } from './position/position.module';
-import { AdsPositionModule } from './ads_position/ads_position.module';
+import { AdsPositionModule } from './adsPosition/adsPosition.module';
 import { MetricsModule } from './metrics/metrics.module';
 import { AuthModule } from './auth/auth.module';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard } from './common/guards/auth.guard';
+import { DatabaseModule } from './datasource/database.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true
     }),
-    TypeOrmModule.forRootAsync({
-      imports: [ConfigModule],
-      useFactory: getTypeOrmConfig,
-      inject: [ConfigService],
-    }),
+    DatabaseModule,
     UserModule,
     AdvertisementModule,
     DisplayConditionsModule,
@@ -37,7 +32,13 @@ import { AuthModule } from './auth/auth.module';
     AdsPositionModule,
     MetricsModule,
     AuthModule],
-  controllers: [AppController],
-  providers: [AppService],
+
+    providers: [
+      {
+        provide: APP_GUARD,
+        useClass: JwtAuthGuard
+      }
+    ],
+    
 })
 export class AppModule { }

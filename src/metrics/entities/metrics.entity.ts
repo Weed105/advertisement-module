@@ -12,23 +12,23 @@ export class MetricsEntity {
     @PrimaryGeneratedColumn()
     id: number;
 
-    @Column({ type: "int", nullable: false })
-    external_user_id: number;
+    @Column({name:"external_user_id", type: "int", nullable: false })
+    externalUserId: number;
 
     @ManyToOne(() => AdvertisementEntity, {nullable: false})
-    @JoinColumn({ name: "advertisement_id" })
-    advertisement_id: number;
+    @JoinColumn({ name: "advertisement_id", referencedColumnName: "id" })
+    advertisementId: AdvertisementEntity;
 
-    @Column({ type: "enum", enum: ActionType, nullable: false })
-    action_type: ActionType;
+    @Column({name:"action_type",  type: "enum", enum: ActionType, nullable: false })
+    actionType: ActionType;
 
     @Column({ type: "jsonb", nullable: false })
     details: object;
 
-    @Column({ type: "timestamp", nullable: false })
-    action_date: Date;
+    @Column({name: "action_date", type: "timestamp", nullable: false })
+    actionDate: Date;
 
     @CreateDateColumn({ type: "timestamp" })
-    created_at: Date;
+    createdAt: Date;
 
 }

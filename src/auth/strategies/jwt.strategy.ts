@@ -16,7 +16,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
         });
     }
 
-    async validate(payload: JwtPayload) {
-        return await this.authService.validate(payload.id);
+    async validate(payload: JwtPayload) : Promise<JwtPayload>{
+        return {
+            id: payload.id,
+            name: payload.name
+        };
     }
 }

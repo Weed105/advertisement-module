@@ -1,32 +1,56 @@
-import { Body, Controller, HttpCode, Param, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, Post, UseGuards } from '@nestjs/common';
 import { UserService } from './user.service';
-import { AuthGuard } from '@nestjs/passport';
-import { CreateUserRequest } from './dto/create-user.dto';
-import type { Request } from 'express';
-import { UpdateUserRequest } from './dto/update-user.dto';
+import { CreateUserRequest } from './dto/createUser.dto';
+import { UpdateUserRequest } from './dto/updateUser.dto';
+import { Public } from 'src/common/decorators/public.decorator';
+import { AccessGuard } from './guards/access.guard';
+import { CreateUserResponse } from './interfaces/createUser.response.interface';
+import { UpdateUserResponse } from './interfaces/updateUser.response.interface';
+import { ApiBearerAuth, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
 
 @Controller('service/:serviceId/user')
 export class UserController {
   constructor(private readonly userService: UserService) { }
 
-  @UseGuards(AuthGuard('jwt'))
+  @ApiOperation({
+    summary: "Добавления пользователя",
+    description: "Метод для добавления пользователя стороннего сервиса в модуль рекламы."
+  })
+  @ApiResponse({ status: HttpStatus.CREATED, description: "Пользователь добален" })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: "Bad Request" })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: "Forbidden" })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: "Дубликат пользователя" })
+  @ApiParam({ name: "serviceId", description: "Идентификатор сервиса", type: Number })
+  @ApiBearerAuth('jwt-auth')
+
+  @UseGuards(AccessGuard)
   @Post('create')
   @HttpCode(201)
   async createUser(
-    @Param('serviceId') service_id: number,
-    @Req() req: Request,
-    @Body() dto: CreateUserRequest) {
-    return await this.userService.createUser(service_id, req, dto);
+    @Param('serviceId') serviceId: number,
+    @Body() dto: CreateUserRequest): Promise<CreateUserResponse> {
+    return await this.userService.createUser(serviceId, dto);
   }
 
-  // @UseGuards(AuthGuard('jwt'))
+  @ApiOperation({
+    summary: "Изменения данных пользователя",
+    description: "Метод для изменения данных пользователя стороннего сервиса в модуль рекламы."
+  })
+  @ApiResponse({ status: HttpStatus.CREATED, description: "Данные изменены" })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: "Bad Request" })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: "Forbidden" })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: "1 - Сервис не найден. 3 - Пользователь не найден." })
+  @ApiParam({ name: "serviceId", description: "Идентификатор сервиса", type: Number })
+  @ApiParam({ name: "externalUserId", description: "Идентификатор стороннего сервиса", type: String })
+  @ApiBearerAuth('jwt-auth')
+
+  @Public()
   @Post(':externalUserId/update')
   @HttpCode(201)
   async updateUser(
-    @Param('serviceId') service_id: number,
+    @Param('serviceId') serviceId: number,
     @Param('externalUserId') externalUserId: string,
-    @Req() req: Request,
-    @Body() dto: UpdateUserRequest) {
-    return await this.userService.updateUser(service_id, externalUserId, req, dto);
+    @Body() dto: UpdateUserRequest): Promise<UpdateUserResponse> {
+    return await this.userService.updateUser(serviceId, externalUserId, dto);
   }
 }

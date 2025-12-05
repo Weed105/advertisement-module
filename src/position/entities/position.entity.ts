@@ -10,16 +10,17 @@ export class PositionEntity {
     description: string;
 
 
-    @ManyToOne(() => ScreenEntity, {nullable: false})
-    @JoinColumn({ name: "screen_id" })
-    screen_id: number;
+    @ManyToOne(() => ScreenEntity, { nullable: false })
+    @JoinColumn({ name: "screen_id", referencedColumnName: "id" })
+    screenId: ScreenEntity;
 
-    @Column({ type: "boolean", nullable: false, default: true })
-    is_active: boolean;
+    @Column({ name: "is_active", type: "boolean", nullable: false, default: true })
+    isActive: boolean;
 
-    @CreateDateColumn({ type: "timestamp" })
-    created_at: Date;
+    @CreateDateColumn({ name: "created_at", type: "timestamp" })
+    createdAt: Date;
 
-    @UpdateDateColumn({ type: "timestamp" })
-    updated_at: Date;
+    @UpdateDateColumn({ name: "updated_at", type: "timestamp" })
+    updatedAt: Date;
+
 }

@@ -12,23 +12,24 @@ export class AdvertisementEntity {
     @Column({ type: "varchar", nullable: false })
     erid: string;
 
-    @Column({type: "jsonb", nullable: false})
+    @Column({ type: "jsonb", nullable: false })
     content: AdvertisementContent;
 
-    @Column({ type: "timestamp", nullable: false })
-    start_date: Date;
+    @Column({name: "start_date", type: "timestamp", nullable: false })
+    startDate: Date;
 
-    @Column({ type: "timestamp", nullable: true })
-    end_date?: Date;
+    @Column({name: "end_date", type: "timestamp", nullable: true })
+    endDate?: Date;
 
-    @Column({type: "boolean", nullable: false, default: true})
-    is_active: boolean;
+    @Column({ name: "is_active", type: "boolean", nullable: false, default: true })
+    isActive: boolean;
 
-    @CreateDateColumn({ type: "timestamp"})
-    created_at: Date;
+    @CreateDateColumn({ name: "created_at", type: "timestamp" })
+    createdAt: Date;
 
-    @UpdateDateColumn({ type: "timestamp"})
-    updated_at: Date;
+    @UpdateDateColumn({ name: "updated_at", type: "timestamp" })
+    updatedAt: Date;
+
 
 }
 

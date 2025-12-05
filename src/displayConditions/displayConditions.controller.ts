@@ -1,5 +1,5 @@
 import { Controller } from '@nestjs/common';
-import { DisplayConditionsService } from './display_conditions.service';
+import { DisplayConditionsService } from './displayConditions.service';
 
 @Controller('display-conditions')
 export class DisplayConditionsController {

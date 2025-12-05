@@ -4,17 +4,19 @@ import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateCol
 export class ContragentEntity {
     @PrimaryGeneratedColumn()
     id: number;
-    @Column({ type: "varchar", nullable: false })
-    full_name: string;
-    @Column({ type: "varchar", nullable: true })
-    short_name?: string;
-    @Column({ type: "jsonb", nullable: true })
-    contact_info: object;
-    @Column({ type: "boolean", nullable: false, default:true })
-    is_active: boolean;
+    @Column({ name: "full_name", type: "varchar", nullable: false })
+    fullName: string;
+    @Column({ name: "short_name", type: "varchar", nullable: true })
+    shortName?: string;
+    @Column({ name: "contact_info", type: "jsonb", nullable: true })
+    contactInfo: object;
+    @Column({ name: "is_active", type: "boolean", nullable: false, default: true })
+    isActive: boolean;
 
-    @CreateDateColumn({ type: "timestamp" })
-    created_at: Date;
-    @UpdateDateColumn({ type: "timestamp" })
-    updated_at: Date;
+    @CreateDateColumn({ name: "created_at", type: "timestamp" })
+    createdAt: Date;
+
+    @UpdateDateColumn({ name: "updated_at", type: "timestamp" })
+    updatedAt: Date;
+
 }

@@ -8,20 +8,21 @@ export class ScreenEntity {
 
     @Column({ type: "varchar", nullable: false })
     name: string;
-    
+
     @Column({ type: "varchar", nullable: true })
     url?: string;
 
     @ManyToOne(() => ServiceEntity)
-    @JoinColumn({ name: "service_id" })
-    service_id: ServiceEntity;
+    @JoinColumn({ name: "service_id", referencedColumnName: "id" })
+    serviceId: ServiceEntity;
 
-    @Column({ type: "boolean", nullable: false, default: true })
-    is_active: boolean;
+    @Column({ name: "is_active", type: "boolean", nullable: false, default: true })
+    isActive: boolean;
 
-    @CreateDateColumn({ type: "timestamp" })
-    created_at: Date;
+    @CreateDateColumn({ name: "created_at", type: "timestamp" })
+    createdAt: Date;
 
-    @UpdateDateColumn({ type: "timestamp" })
-    updated_at: Date;
+    @UpdateDateColumn({ name: "updated_at", type: "timestamp" })
+    updatedAt: Date;
+
 }

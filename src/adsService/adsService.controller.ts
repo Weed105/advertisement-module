@@ -1,5 +1,5 @@
 import { Controller } from '@nestjs/common';
-import { AdsServiceService } from './ads_service.service';
+import { AdsServiceService } from './adsService.service';
 
 @Controller('ads-service')
 export class AdsServiceController {

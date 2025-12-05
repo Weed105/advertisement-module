@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { DisplayConditionsService } from './display_conditions.service';
-import { DisplayConditionsController } from './display_conditions.controller';
+import { DisplayConditionsService } from './displayConditions.service';
+import { DisplayConditionsController } from './displayConditions.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { DisplayConditionsEntity } from './entities/display_conditions.entity';
+import { DisplayConditionsEntity } from './entities/displayConditions.entity';
 
 @Module({
   imports:[TypeOrmModule.forFeature([DisplayConditionsEntity])],

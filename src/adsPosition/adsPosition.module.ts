@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { AdsPositionService } from './ads_position.service';
-import { AdsPositionController } from './ads_position.controller';
+import { AdsPositionService } from './adsPosition.service';
+import { AdsPositionController } from './adsPosition.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { AdsPositionEntity } from './entities/ads_position.entity';
+import { AdsPositionEntity } from './entities/adsPosition.entity';
 
 @Module({
   imports:[TypeOrmModule.forFeature([AdsPositionEntity])],

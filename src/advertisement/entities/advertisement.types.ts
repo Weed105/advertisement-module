@@ -9,33 +9,34 @@ export interface AdvertisementContent {
 export interface ContentSection {
     text?: string;
     font?: string;
-    font_size?: number;
-    font_color?: string;
+    fontSize?: number;
+    fontColor?: string;
 }
-
+export enum ButtonPosition {
+    TopLeft = 'top-left',
+    TopCenter = 'top-center',
+    TopRight = 'top-right',
+    CenterLeft = 'center-left',
+    Center = 'center',
+    CenterRight = 'center-right',
+    BottomLeft = 'bottom-left',
+    BottomCenter = 'bottom-center',
+    BottomRight = 'bottom-right',
+}
 export interface ContentButton {
     text?: string;
     font?: string;
-    font_size?: number;
-    font_color?: string;
-    background_color?: string;
-    referral_link?: string;
-    position?:
-    | 'top-left'
-    | 'top-center'
-    | 'top-right'
-    | 'center-left'
-    | 'center'
-    | 'center-right'
-    | 'bottom-left'
-    | 'bottom-center'
-    | 'bottom-right';
+    fontSize?: number;
+    fontColor?: string;
+    backgroundColor?: string;
+    referralLink?: string;
+    position?: ButtonPosition;
     link?: string;
 }
 
 export interface ContentBanner {
-    image_url?: string;
-    preview_url?: string;
-    referral_link?: number;
+    imageUrl?: string;
+    previewUrl?: string;
+    referralLink?: number;
     link?: string;
 }
