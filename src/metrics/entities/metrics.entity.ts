@@ -7,28 +7,35 @@ export enum ActionType {
     CLICK = "CLICK"
 }
 
-@Entity({ name: "metrics" })
+@Entity({ name: "metrics" ,comment:"метрики событий"})
 export class MetricsEntity {
-    @PrimaryGeneratedColumn()
+    @PrimaryGeneratedColumn({type: "integer", comment: "Уникальный ID события"})
     id: number;
 
-    @Column({name:"external_user_id", type: "int", nullable: false })
+    @Column({name:"external_user_id", type: "int", nullable: false , comment: "Идентификатор пользователя из стороннего сервиса"})
     externalUserId: number;
 
-    @ManyToOne(() => AdvertisementEntity, {nullable: false})
-    @JoinColumn({ name: "advertisement_id", referencedColumnName: "id" })
-    advertisementId: AdvertisementEntity;
+    @Column({
+        name: "advertisement_id",
+        type: "integer",
+        nullable: false,
+        comment: "Уникальный ID рекламы"
+    })
+    advertisementId : number;
+    @ManyToOne(() => AdvertisementEntity,(advertisement)=> advertisement.id)
+    @JoinColumn({ name: "advertisement_id" })
+    advertisement: AdvertisementEntity;
 
-    @Column({name:"action_type",  type: "enum", enum: ActionType, nullable: false })
+    @Column({name:"action_type",  type: "enum", enum: ActionType, nullable: false, comment: "Тип действия пользователя (показ, нажатие)" })
     actionType: ActionType;
 
-    @Column({ type: "jsonb", nullable: false })
+    @Column({ type: "jsonb", nullable: false, comment: "Запрос и ответ" })
     details: object;
 
-    @Column({name: "action_date", type: "timestamp", nullable: false })
+    @Column({name: "action_date", type: "timestamp", nullable: false, comment: "Время события" })
     actionDate: Date;
 
-    @CreateDateColumn({ type: "timestamp" })
+    @CreateDateColumn({ type: "timestamp", comment: "Время добавления записи" })
     createdAt: Date;
 
 }

@@ -6,6 +6,7 @@ import { CreateUserRequest } from './dto/createUser.dto';
 import { UpdateUserRequest } from './dto/updateUser.dto';
 import { CreateUserResponse } from './interfaces/createUser.response.interface';
 import { UpdateUserResponse } from './interfaces/updateUser.response.interface';
+import { UserErrors } from 'src/common/enums/error.enum';
 
 @Injectable()
 export class UserService {
@@ -21,14 +22,14 @@ export class UserService {
         const existUser = await this.userRepository.findOne({
             where: {
                 externalUserId: externalUserId,
-                service: { id: serviceId },
+                serviceId: serviceId,
             }
         });
 
         if (existUser) throw new ConflictException("Дубликат пользователя");
         const user = this.userRepository.create({
             externalUserId: externalUserId,
-            service: { id: serviceId },
+            serviceId: serviceId,
             phone: phone,
             lastName: lastName,
             firstName: firstName,
@@ -38,6 +39,7 @@ export class UserService {
             gender: gender
         });
         await this.userRepository.save(user);
+
 
         const res = {
             "externalUserId": externalUserId,
@@ -52,24 +54,18 @@ export class UserService {
 
         const existService = await this.userRepository.findOne({
             where: {
-                service: { id: serviceId },
+                serviceId: serviceId,
             }
         });
-        if (!existService) throw new NotFoundException({
-            code: '1',
-            message: 'Сервис не найден',
-        });
+        if (!existService) throw new NotFoundException(UserErrors.SERVICE_NOT_FOUND);
 
         const existUser = await this.userRepository.findOne({
             where: {
                 externalUserId: externalUserId,
-                service: { id: serviceId },
+                serviceId: serviceId,
             }
         });
-        if (!existUser) throw new NotFoundException({
-            code: '3',
-            message: 'Пользователь не найден',
-        });
+        if (!existUser) throw new NotFoundException(UserErrors.USER_NOT_FOUND);
 
         await this.userRepository.update(existUser.id, dto);
 

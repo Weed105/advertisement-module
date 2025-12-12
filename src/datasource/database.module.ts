@@ -15,7 +15,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
             password: configService.getOrThrow<string>("POSTGRES_PASSWORD"),
             database: configService.getOrThrow<string>("POSTGRES_DATABASE"),
             autoLoadEntities: true,
-            synchronize: true,
+            synchronize: true
         })
     })]
 })

@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from "@nestjs/swagger";
-import { IsEmail, IsEnum, IsOptional, IsString, } from "class-validator";
+import { IsEmail, IsEnum, IsOptional, IsPhoneNumber, IsString, } from "class-validator";
 
 export enum Gender {
     MALE = 'MALE',
@@ -60,7 +60,7 @@ export class UpdateUserRequest {
         type: String
     })
     @IsString({ message: "phone должно быть строкой" })
-    // @IsPhoneNumber("RU")
+    @IsPhoneNumber("RU")
     @IsOptional()
     phone?: string;
 

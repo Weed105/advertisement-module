@@ -1,28 +1,36 @@
 import { ContragentEntity } from "src/contragent/entities/contragent.entity";
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
-@Entity({ name: "service" })
+@Entity({ name: "service" , comment: "сторонние сервисы"})
 export class ServiceEntity {
-    @PrimaryGeneratedColumn()
+    @PrimaryGeneratedColumn({type: "integer", comment: "Уникальный ID стороннего сервиса"})
     id: number;
 
-    @Column({ type: "varchar", nullable: false })
+    @Column({ type: "varchar", nullable: false, comment: "Наименование стороннего сервиса" })
     name: string;
 
-    @Column({name:"password_hash", type: "varchar", nullable: false })
+    @Column({name:"password_hash", type: "varchar", nullable: false , comment: 'Пароль стороннего сервиса'})
     passwordHash: string;
 
-    @ManyToOne(() => ContragentEntity, { nullable: false })
-    @JoinColumn({ name: "contragent_id", referencedColumnName: "id" })
-    contragentId: ContragentEntity;
+    @Column({
+        name: "contragent_id",
+        type: "integer",
+        nullable: false,
+        comment: "Уникальный ID контрагента"
+    })
+    contragentId:number;
 
-    @Column({ name: "is_active", type: "boolean", nullable: false, default: true })
+    @ManyToOne(() => ContragentEntity, (contragent)=> contragent.id)
+    @JoinColumn({ name: "contragent_id" })
+    contragent: ContragentEntity;
+
+    @Column({ name: "is_active", type: "boolean", nullable: false, default: true , comment: "Флаг активности"})
     isActive: boolean;
 
-    @CreateDateColumn({ name: "created_at", type: "timestamp" })
+    @CreateDateColumn({ name: "created_at", type: "timestamp", comment: "Время добавления записи" })
     createdAt: Date;
 
-    @UpdateDateColumn({ name: "updated_at", type: "timestamp" })
+    @UpdateDateColumn({ name: "updated_at", type: "timestamp", comment: "Время последнего обновления записи" })
     updatedAt: Date;
 
 }

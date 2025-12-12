@@ -11,6 +11,8 @@ import { RegisterRequest } from './dto/register.dto';
 import ms from "ms";
 import { RegisterResponse } from './interfaces/register.response.interface';
 import { LoginResponse } from './interfaces/login.response.interface';
+import { ContragentEntity } from 'src/contragent/entities/contragent.entity';
+import { AuthErrors } from 'src/common/enums/error.enum';
 
 @Injectable()
 export class AuthService {
@@ -19,7 +21,9 @@ export class AuthService {
     constructor(
         @InjectRepository(ServiceEntity)
         private readonly serviceRepository: Repository<ServiceEntity>,
-        private readonly configService: ConfigService,
+        @InjectRepository(ContragentEntity)
+        private readonly contragentRepository: Repository<ContragentEntity>,
+        configService: ConfigService,
         private readonly jwtService: JwtService
     ) {
         this.JWT_ACCESS_TOKEN_TTL = configService.getOrThrow<ms.StringValue>('JWT_ACCESS_TOKEN_TTL');
@@ -28,20 +32,28 @@ export class AuthService {
 
     async register(dto: RegisterRequest) : Promise<RegisterResponse> {
         const { serviceName, password, contragentId } = dto;
+
+        const existContragent = await this.contragentRepository.findOne({
+            where:{
+                id: contragentId
+            }
+        })
+        if (!existContragent) throw new NotFoundException(`Контрагент с id ${contragentId} не найден`)
+
         const existService = await this.serviceRepository.findOne({
             where: {
                 name: serviceName
             }
         });
-        if (existService) throw new ConflictException("Пользователь уже есть");
+        if (existService) throw new ConflictException("Сервис уже есть");
 
         const service = this.serviceRepository.create({
             name: serviceName,
             passwordHash: await bcrypt.hash(password, 10),
-            contragentId: { id: contragentId },
+            contragentId: contragentId,
         });
 
-        await this.serviceRepository.save(service);
+        await this.serviceRepository.insert(service);
        
         return {id : service.id, name : service.name};
 
@@ -56,17 +68,10 @@ export class AuthService {
                 name: serviceName
             }
         });
-
-        if (!service) throw new UnauthorizedException({
-            code: '13',
-            message: "Неверный логин или пароль",
-        });
+        if (!service) throw new UnauthorizedException(AuthErrors.INVALID_CREDENTIALS);
 
         const isValidPassword = await bcrypt.compare(password, service.passwordHash);
-        if (!isValidPassword) throw new UnauthorizedException({
-            code: '13',
-            message: "Неверный логин или пароль",
-        });
+        if (!isValidPassword) throw new UnauthorizedException(AuthErrors.INVALID_CREDENTIALS);
 
         const res = {
             "serviceId": service.id,

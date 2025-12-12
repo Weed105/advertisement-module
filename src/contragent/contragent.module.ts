@@ -8,5 +8,6 @@ import { ContragentEntity } from './entities/contragent.entity';
   imports:[TypeOrmModule.forFeature([ContragentEntity])],
   controllers: [ContragentController],
   providers: [ContragentService],
+  exports: [TypeOrmModule]
 })
 export class ContragentModule {}

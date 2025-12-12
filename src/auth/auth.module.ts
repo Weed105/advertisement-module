@@ -7,11 +7,13 @@ import { getJwtConfig } from 'src/config/jwt.cofig';
 import { ServiceModule } from 'src/service/service.module';
 import { PassportModule } from '@nestjs/passport';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { ContragentModule } from 'src/contragent/contragent.module';
 
 @Module({
   imports:[
     PassportModule,
     ServiceModule,
+    ContragentModule,
     JwtModule.registerAsync({
     imports: [ConfigModule],
     useFactory: getJwtConfig,
